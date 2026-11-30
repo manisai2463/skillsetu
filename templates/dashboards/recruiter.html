@@ -1,0 +1,43 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Recruiter Dashboard — SkillSetu{% endblock %}
+{% block page_title %}Recruiter Dashboard{% endblock %}
+{% block breadcrumb %}Workspace / Recruitment / Overview{% endblock %}
+{% block nav %}
+<a class="active" href="{% url 'recruiter_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a>
+<a href="{% url 'recruiter_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a>
+<a href="{% url 'recruiter_page' 'candidates' %}"><i data-lucide="users"></i>Candidates</a>
+<a href="{% url 'recruiter_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a>
+<a href="{% url 'recruiter_page' 'profile' %}"><i data-lucide="building-2"></i>Company profile</a>
+{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<section class="welcome"><div><h2>{{ company.name }}</h2><p>Company approval: <strong>{{ company.status }}</strong>{% if company.status == "Pending" %} · Your company profile is being reviewed.{% endif %}</p></div><a class="btn btn-accent" href="{% url 'recruiter_page' 'opportunities' %}">Manage opportunities</a></section>
+{% if company.status != "Approved" %}<div class="panel approval-notice"><div class="panel-body"><strong>Recruiter publishing is paused.</strong> The Placement Admin must approve your company before you can publish opportunities or challenges. <a href="{% url 'recruiter_page' 'profile' %}">Review company profile</a>.</div></div>{% endif %}
+<section class="metric-grid">
+  <div class="metric"><div class="metric-label">Active opportunities</div><strong>{{ active_opportunity_count }}</strong><a class="metric-change" href="{% url 'recruiter_page' 'opportunities' %}">Manage openings</a></div>
+  <div class="metric"><div class="metric-label">Applications received</div><strong>{{ application_count }}</strong><a class="metric-change" href="{% url 'recruiter_page' 'candidates' %}">Review candidates</a></div>
+  <div class="metric"><div class="metric-label">Shortlisted</div><strong>{{ shortlisted_count }}</strong><a class="metric-change" href="{% url 'recruiter_page' 'candidates' %}">Open pipeline</a></div>
+  <div class="metric"><div class="metric-label">Interviews scheduled</div><strong>{{ interview_count }}</strong><a class="metric-change" href="{% url 'recruiter_page' 'candidates' %}">See schedule</a></div>
+</section>
+<section class="content-grid">
+  <div>
+    <div class="panel"><div class="panel-header"><h3>Applicants ranked by verified skill match</h3><a href="{% url 'recruiter_page' 'candidates' %}" style="color:var(--secondary);font-size:12px;font-weight:700">Open candidate pipeline</a></div>
+      {% if ranked_candidates %}<div class="table-wrap"><table class="table"><thead><tr><th>Candidate</th><th>Applied role</th><th>Match</th><th>Stage</th><th>View</th></tr></thead><tbody>
+      {% for row in ranked_candidates %}<tr><td>{{ row.application.student.user.get_full_name|default:row.application.student.roll_number }}<br><small>{{ row.application.student.department.name }}</small></td><td>{{ row.application.opportunity.title }}</td><td><strong>{{ row.match_score }}%</strong></td><td><span class="status">{{ row.application.stage }}</span></td><td><a href="{% url 'recruiter_page' 'candidates' %}">Review</a></td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<div class="empty-state"><i data-lucide="users"></i><h3>No applications yet</h3><p>Applications for your published roles will appear here automatically.</p><a class="btn btn-primary" href="{% url 'recruiter_page' 'opportunities' %}">Create opportunity</a></div>{% endif %}
+    </div>
+    <div class="panel"><div class="panel-header"><h3>Your opportunities</h3><a href="{% url 'recruiter_page' 'opportunities' %}" style="color:var(--secondary);font-size:12px;font-weight:700">Manage all</a></div>
+      {% if opportunities %}<table class="table"><thead><tr><th>Role</th><th>Type</th><th>Applicants</th><th>Status</th></tr></thead><tbody>{% for opportunity in opportunities|slice:":5" %}<tr><td>{{ opportunity.title }}</td><td>{{ opportunity.opportunity_type }}</td><td>{{ opportunity.applications.count }}</td><td><span class="status">{% if opportunity.is_active %}Active{% else %}Closed{% endif %}</span></td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty-state"><p>No opportunities published.</p><a class="btn btn-primary" href="{% url 'recruiter_page' 'opportunities' %}">Post your first role</a></div>{% endif %}
+    </div>
+  </div>
+  <aside>
+    <div class="panel"><div class="panel-header"><h3>Upcoming interviews</h3></div><div class="panel-body">
+      {% for slot in upcoming_interviews %}<div class="notification-row"><div class="notification-icon"><i data-lucide="calendar-days"></i></div><div><strong style="font-size:12px">{{ slot.application.student.user.get_full_name|default:slot.application.student.roll_number }}</strong><div style="font-size:11px;color:var(--muted)">{{ slot.application.opportunity.title }} · {{ slot.scheduled_at|date:"M j, g:i A" }}</div></div></div>{% empty %}<div class="empty-state"><p>No interviews scheduled.</p></div>{% endfor %}
+      <a class="btn btn-outline" style="width:100%;margin-top:12px" href="{% url 'recruiter_page' 'candidates' %}">Manage interviews</a>
+    </div></div>
+    <div class="panel"><div class="panel-header"><h3>Recent notifications</h3></div><div class="panel-body">
+      {% for notice in notifications %}<div class="notification-row"><div class="notification-icon"><i data-lucide="bell"></i></div><div><strong style="font-size:12px">{{ notice.title }}</strong><div style="font-size:11px;color:var(--muted)">{{ notice.message|truncatechars:65 }}</div></div></div>{% empty %}<div class="empty-state"><p>No recent activity.</p></div>{% endfor %}
+    </div></div>
+  </aside>
+</section>
+{% endblock %}

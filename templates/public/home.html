@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}SkillSetu — Academia meets Industry{% endblock %}
+{% block body %}
+<header class="topbar">
+  <nav class="container nav">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark"></span><span>SkillSetu</span></a>
+    <div class="nav-links">
+      <a href="{% url 'home' %}">Home</a><a href="{% url 'about' %}">About</a><a href="{% url 'features' %}">Features</a><a href="{% url 'public_opportunities' %}">Opportunities</a><a href="{% url 'contact' %}">Contact</a>
+      <a class="btn btn-outline" href="{% url 'login' %}">Login</a>
+      <a class="btn btn-primary" href="{% url 'register' %}">Register</a>
+    </div>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <div class="eyebrow">Academia–Industry platform</div>
+        <h1>Build skills that lead to <span>real opportunities.</span></h1>
+        <p class="hero-copy">SkillSetu connects universities, students and employers through verified skill profiles, intelligent matching and structured career pathways.</p>
+        <div class="hero-actions">
+          <a class="btn btn-accent" href="{% url 'public_opportunities' %}">Explore Opportunities <i data-lucide="arrow-right"></i></a>
+          <a class="btn btn-outline" href="{% url 'register' %}">Get Started</a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="SkillSetu connected ecosystem">
+        <div class="visual-header"><span class="visual-dot"></span><span class="visual-dot"></span><span class="visual-dot"></span></div>
+        <div class="map-grid">
+          <div class="node n1">University</div><div class="node n2">Company</div>
+          <div class="node central">Skill<br>Passport</div>
+          <div class="node n3">Student</div><div class="node n4">Opportunity</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="stats-strip">
+    <div class="container stats-grid">
+      <div class="stat"><strong>{{ stats.students|default:"40" }}</strong><span>Registered Students</span></div>
+      <div class="stat"><strong>{{ stats.companies|default:"10" }}</strong><span>Partner Companies</span></div>
+      <div class="stat"><strong>{{ stats.opportunities|default:"25" }}</strong><span>Internship Opportunities</span></div>
+      <div class="stat"><strong>{{ stats.placements|default:"18" }}</strong><span>Successful Placements</span></div>
+    </div>
+  </section>
+  <section class="section section-white" id="features">
+    <div class="container">
+      <div class="section-heading"><div><div class="eyebrow">Platform capabilities</div><h2>A complete career readiness system</h2></div><p>Designed around measurable skills and verified outcomes.</p></div>
+      <div class="feature-grid">
+        <article class="feature"><div class="icon-box"><i data-lucide="badge-check"></i></div><h3>Skill Passport</h3><p>Maintain a verified, shareable record of skills, evidence and career progress.</p></article>
+        <article class="feature"><div class="icon-box"><i data-lucide="network"></i></div><h3>Smart Skill Matching</h3><p>Match candidates to opportunities using transparent, weighted skill scores.</p></article>
+        <article class="feature"><div class="icon-box"><i data-lucide="briefcase-business"></i></div><h3>Internship Management</h3><p>Track weekly work, mentor reviews, evaluations and certificates.</p></article>
+        <article class="feature"><div class="icon-box"><i data-lucide="trophy"></i></div><h3>Live Industry Challenges</h3><p>Build practical proof through company-led projects and graded submissions.</p></article>
+        <article class="feature"><div class="icon-box"><i data-lucide="chart-no-axes-combined"></i></div><h3>Placement Analytics</h3><p>Monitor department performance, demand trends and placement outcomes.</p></article>
+        <article class="feature"><div class="icon-box"><i data-lucide="library-big"></i></div><h3>Curriculum Collaboration</h3><p>Turn industry demand into reviewed, evidence-based curriculum proposals.</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="section-heading"><div><div class="eyebrow">Featured opportunities</div><h2>Where your next step begins</h2></div><a class="btn btn-outline" href="{% url 'public_opportunities' %}">View all</a></div>
+      <div class="opportunity-grid">
+        {% for opportunity in opportunities|slice:":3" %}
+        <article class="opportunity-card">
+          <div class="company-line"><span class="company-logo">{{ opportunity.company.name|slice:":1" }}</span><span>{{ opportunity.company.name }}</span></div>
+          <h3>{{ opportunity.title }}</h3><div class="chips"><span class="chip">{{ opportunity.opportunity_type }}</span><span class="chip">{{ opportunity.location }}</span></div>
+          <a class="btn btn-outline" href="{% url 'login' %}">View Opportunity</a>
+        </article>
+        {% empty %}
+        <article class="opportunity-card"><h3>Software Engineering Internship</h3><div class="chips"><span class="chip">Internship</span><span class="chip">Remote</span></div><a class="btn btn-outline" href="{% url 'register' %}">Get Started</a></article>
+        <article class="opportunity-card"><h3>Data Analyst Role</h3><div class="chips"><span class="chip">Job</span><span class="chip">Hybrid</span></div><a class="btn btn-outline" href="{% url 'register' %}">Get Started</a></article>
+        <article class="opportunity-card"><h3>Product Design Challenge</h3><div class="chips"><span class="chip">Live Project</span><span class="chip">On-site</span></div><a class="btn btn-outline" href="{% url 'register' %}">Get Started</a></article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="container"><div class="footer-grid">
+    <div><a class="brand" href="#"><span class="brand-mark"></span><span>SkillSetu</span></a><p>Bringing academic learning, verified skills and industry opportunity onto one platform.</p></div>
+    <div><h4>Platform</h4><a href="{% url 'features' %}">Features</a><a href="{% url 'public_opportunities' %}">Opportunities</a><a href="{% url 'login' %}">Login</a></div>
+    <div><h4>Community</h4><a href="{% url 'about' %}">About us</a><a href="{% url 'contact' %}">Contact</a></div>
+    <div><h4>Contact</h4><p>placement@skillsetu.edu<br>+91 80000 12345</p></div>
+  </div><div class="footer-bottom">2026 SkillSetu. Built for academia–industry collaboration.</div></div>
+</footer>
+{% endblock %}

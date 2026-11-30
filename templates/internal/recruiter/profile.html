@@ -1,0 +1,13 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Company Profile — SkillSetu{% endblock %}{% block page_title %}Company Profile{% endblock %}{% block breadcrumb %}Workspace / Recruiter / Company profile{% endblock %}
+{% block nav %}
+<a href="{% url 'recruiter_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a><a href="{% url 'recruiter_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a><a href="{% url 'recruiter_page' 'candidates' %}"><i data-lucide="users"></i>Candidates</a><a href="{% url 'recruiter_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a><a class="active" href="{% url 'recruiter_page' 'profile' %}"><i data-lucide="building-2"></i>Company profile</a>{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<div class="company-profile-layout">
+<section class="panel"><div class="panel-header"><div><h3>{{ company.name }}</h3><span style="font-size:12px;color:var(--muted)">Company identity and placement contact details</span></div><span class="status status-{{ company.status|lower }}">{{ company.status }}</span></div><div class="panel-body">
+<form method="post">{% csrf_token %}{% for field in company_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}</div>{% endfor %}<button type="submit" class="btn btn-primary">Save company profile</button></form>
+</div></section>
+<aside class="panel"><div class="panel-header"><h3>Recruiter account</h3></div><div class="panel-body"><p><strong>{{ request.user.get_full_name|default:request.user.username }}</strong></p><p>{{ recruiter.designation }}</p><p style="color:var(--muted)">{{ request.user.email }}</p><hr><p>Registration status</p><p><span class="status">{{ company.status }}</span></p>{% if company.status == "Pending" %}<p style="font-size:13px;color:var(--muted)">The Placement Admin will review your company registration. Publishing opportunities is enabled after approval.</p>{% endif %}</div></aside>
+</div>
+{% endblock %}

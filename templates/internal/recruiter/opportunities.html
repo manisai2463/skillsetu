@@ -1,0 +1,23 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Opportunities — SkillSetu{% endblock %}{% block page_title %}Opportunity Management{% endblock %}{% block breadcrumb %}Workspace / Recruiter / Opportunities{% endblock %}
+{% block nav %}
+<a href="{% url 'recruiter_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a><a class="active" href="{% url 'recruiter_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a><a href="{% url 'recruiter_page' 'candidates' %}"><i data-lucide="users"></i>Candidates</a><a href="{% url 'recruiter_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a><a href="{% url 'recruiter_page' 'profile' %}"><i data-lucide="building-2"></i>Company profile</a>{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+{% if recruiter.company.status != "Approved" %}<div class="panel approval-notice"><div class="panel-body"><strong>Company approval required.</strong> You can review your existing opportunities, but new opportunities cannot be published until the Placement Admin approves {{ recruiter.company.name }}.</div></div>{% endif %}
+<div class="data-layout opportunity-management">
+<section class="panel"><div class="panel-header"><div><h3>Your opportunities</h3><span style="font-size:12px;color:var(--muted)">Applications appear in your candidate pipeline as students apply.</span></div><span class="status">{{ company_opportunities|length }} total</span></div>
+{% if company_opportunities %}<div class="table-wrap"><table class="table"><thead><tr><th>Position</th><th>Type</th><th>Deadline</th><th>Applicants</th><th>Status</th><th>Manage</th></tr></thead><tbody>
+{% for opportunity in company_opportunities %}<tr><td><strong>{{ opportunity.title }}</strong><br><small>{{ opportunity.location }}</small></td><td>{{ opportunity.opportunity_type }}</td><td>{{ opportunity.deadline|date:"M j, Y" }}</td><td>{{ opportunity.applications.count }}</td><td><span class="status">{% if opportunity.is_active %}Active{% else %}Closed{% endif %}</span></td><td><div class="inline-actions"><a class="btn btn-outline btn-small" href="{% url 'recruiter_page' 'opportunities' %}?edit={{ opportunity.pk }}">Edit</a><form method="post">{% csrf_token %}<input type="hidden" name="opportunity_id" value="{{ opportunity.pk }}"><input type="hidden" name="action" value="toggle"><button class="btn btn-outline btn-small" type="submit">{% if opportunity.is_active %}Close{% else %}Reopen{% endif %}</button></form></div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state"><i data-lucide="briefcase-business"></i><h3>No opportunities posted</h3><p>Create your first role to receive matched student applications.</p></div>{% endif %}
+</section>
+<aside class="panel"><div class="panel-header"><h3>{% if editing_opportunity %}Edit opportunity{% else %}Create opportunity{% endif %}</h3></div><div class="panel-body">
+{% if recruiter.company.status == "Approved" %}
+<form method="post">{% csrf_token %}{% if editing_opportunity %}<input type="hidden" name="opportunity_id" value="{{ editing_opportunity.pk }}">{% endif %}
+{% for field in opportunity_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+<button type="submit" class="btn btn-primary" style="width:100%">Save opportunity</button>{% if editing_opportunity %}<a class="btn btn-outline" style="width:100%;margin-top:8px" href="{% url 'recruiter_page' 'opportunities' %}">Cancel edit</a>{% endif %}
+</form>
+{% else %}<div class="empty-state"><i data-lucide="shield-check"></i><p>Publishing unlocks after Placement Admin approval.</p><a class="btn btn-outline" href="{% url 'recruiter_page' 'profile' %}">View company profile</a></div>{% endif %}
+</div></aside>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Industry Challenges — SkillSetu{% endblock %}{% block page_title %}Challenge Management{% endblock %}{% block breadcrumb %}Workspace / Recruiter / Challenges{% endblock %}
+{% block nav %}
+<a href="{% url 'recruiter_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a><a href="{% url 'recruiter_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a><a href="{% url 'recruiter_page' 'candidates' %}"><i data-lucide="users"></i>Candidates</a><a class="active" href="{% url 'recruiter_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a><a href="{% url 'recruiter_page' 'profile' %}"><i data-lucide="building-2"></i>Company profile</a>{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+{% if recruiter.company.status != "Approved" %}<div class="panel approval-notice"><div class="panel-body"><strong>Company approval required.</strong> Challenge publishing and grading unlock after Placement Admin approval.</div></div>{% endif %}
+<div class="data-layout challenge-management">
+<section>
+{% for item in company_challenges %}
+<article class="panel"><div class="panel-header"><div><h3>{{ item.challenge.title }}</h3><span style="font-size:12px;color:var(--muted)">Deadline {{ item.challenge.deadline|date:"M j, Y" }} · {{ item.challenge.skills.count }} skill areas</span></div><span class="status">{% if item.challenge.is_active %}Open{% else %}Closed{% endif %}</span></div>
+<div class="panel-body"><p>{{ item.challenge.description }}</p><div class="chips">{% for skill in item.challenge.skills.all %}<span class="chip">{{ skill.name }}</span>{% endfor %}</div>
+<h4>Student submissions ({{ item.submissions|length }})</h4>
+{% for submission in item.submissions %}<div class="grade-submission"><div><strong>{{ submission.student.user.get_full_name|default:submission.student.roll_number }}</strong><div style="font-size:12px;color:var(--muted)">Submitted {{ submission.submitted_at|date:"M j, Y g:i A" }} · {{ submission.student.department.name }}</div>{% if submission.repository_url %}<a href="{{ submission.repository_url }}" target="_blank" rel="noopener">Open repository</a>{% endif %}<details><summary>Review written and code solution</summary><pre class="submitted-code">{{ submission.code_solution|default:"No source code attached." }}</pre><p>{{ submission.response }}</p></details></div>
+<form method="post" class="grade-form">{% csrf_token %}<input type="hidden" name="action" value="grade"><input type="hidden" name="submission_id" value="{{ submission.pk }}"><label for="score-{{ submission.pk }}">Score / 100</label><input id="score-{{ submission.pk }}" name="score" type="number" min="0" max="100" value="{{ submission.score|default:'' }}" required><button class="btn btn-primary" type="submit">{% if submission.score != None %}Update grade{% else %}Submit grade{% endif %}</button>{% if submission.score != None %}<span class="status">Current score {{ submission.score }}</span>{% endif %}</form></div>{% empty %}<div class="empty-state"><p>No student submissions yet.</p></div>{% endfor %}
+</div></article>
+{% empty %}<div class="panel empty-state"><i data-lucide="trophy"></i><h3>No challenges published</h3><p>Create a challenge to invite students to demonstrate practical skills.</p></div>{% endfor %}
+</section>
+<aside class="panel"><div class="panel-header"><h3>Publish challenge</h3></div><div class="panel-body">
+{% if recruiter.company.status == "Approved" %}<form method="post">{% csrf_token %}{% for field in challenge_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}</div>{% endfor %}<button class="btn btn-primary" type="submit" style="width:100%">Publish challenge</button></form>
+{% else %}<div class="empty-state"><p>Wait for company approval to publish.</p></div>{% endif %}
+</div></aside>
+</div>
+{% endblock %}

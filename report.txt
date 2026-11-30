@@ -1,0 +1,636 @@
+SKILLSETU - SOFTWARE REQUIREMENTS SPECIFICATION REPORT
+Prepared using the supplied Project Report Format
+
+IMPORTANT
+This file is a project-specific content guide and draft material for your report.
+Replace bracketed items with your course/team details. Add your own names and
+registration numbers. Verify all claims, links, screenshots, and test results
+against the version you submit. Do not invent a GitHub or deployment URL.
+
+======================================================================
+COVER PAGE
+======================================================================
+
+Project Name:
+SkillSetu - Academia-Industry Skill and Placement Collaboration Portal
+
+Document:
+Software Requirements Specification
+
+Course Code: [Add course code]
+Course Name: [Add course name]
+Assessment: Continuous Assessment 3, Autumn 2026
+
+Student Names:
+[Add names]
+
+Student Registration Numbers:
+[Add registration numbers]
+
+Prepared for:
+[Add instructor/department/institution if required]
+
+======================================================================
+REVISION HISTORY
+======================================================================
+
+Version | Date       | Description                  | Author
+1.0     | [Date]     | Initial project SRS/report   | [Name/team]
+
+======================================================================
+1. INTRODUCTION
+======================================================================
+
+SkillSetu is a web-based platform intended to connect students, faculty,
+recruiters, and placement administrators. It brings skill evidence,
+opportunities, applications, internships, coding challenges, and placement
+oversight into role-specific workspaces.
+
+Use this SRS to communicate what the project does and the requirements that
+guide its design, implementation, and testing. Include diagrams and screenshots
+from the version of the application being submitted.
+
+1.1 PURPOSE
+-----------
+
+State that this document describes the purpose, scope, users, interfaces,
+functional behavior, quality requirements, constraints, and analysis models of
+SkillSetu. Its intended audience includes the project team, instructor,
+reviewers, testers, and future maintainers.
+
+1.2 SCOPE
+---------
+
+Product name: SkillSetu.
+
+The application supports:
+- Student registration and login, academic profile, skills and evidence,
+  skill verification status, skill passport, opportunity matching and
+  applications, internship logs, and challenge submissions.
+- Faculty review of student skill evidence and internship logs, oversight of
+  students, and curriculum proposals.
+- Recruiter company profile and opportunity management, applicant review,
+  application pipeline actions, interview scheduling, and challenge management.
+- Placement administrator oversight, including company approval and
+  placement-related dashboards.
+- Public information pages and a public skill-passport view identified by a
+  UUID.
+
+Opportunity matching considers eligibility such as CGPA and department, and
+scores required skills using their weights. Only fresh, verified student skills
+count toward a required-skill match. Applications submitted by students are
+available to the relevant recruiter through the candidate workflow.
+
+Challenge submissions may include source code. The optional runner supports
+JavaScript in a sandboxed browser environment with a short timeout. It is not a
+general-purpose or multi-language compiler, and submitted code is not run on the
+server.
+
+Out of scope / limitations to state:
+- The current matching is rules-based, not machine-learning based.
+- The challenge runner supports JavaScript only.
+- Do not claim production hosting, external single sign-on, email delivery, or
+  other integrations unless they are configured and demonstrated in the
+  submitted deployment.
+
+Benefits and objectives:
+- Give students a place to record skills and supporting evidence.
+- Allow faculty to review evidence and monitor internship progress.
+- Help recruiters publish opportunities and manage applicants.
+- Make application, interview, and offer progress visible to relevant users.
+- Give placement administrators a consolidated view of the process.
+
+1.3 DEFINITIONS, ACRONYMS, AND ABBREVIATIONS
+--------------------------------------------
+
+SRS - Software Requirements Specification.
+UI - User Interface.
+DFD - Data Flow Diagram.
+CGPA - Cumulative Grade Point Average.
+CRUD - Create, Read, Update, Delete.
+HTTP/HTTPS - Hypertext Transfer Protocol / secure HTTP.
+ORM - Object-Relational Mapper.
+Skill evidence - A URL or uploaded file supporting a student's claimed skill.
+Skill passport - A shareable view of eligible verified skill records.
+Application stage - The current state of a student's application to an
+opportunity.
+Hash chain - A sequence in which each internship weekly log records a hash
+linked to the preceding log, supporting tamper-evidence.
+Role-specific workspace - Pages and actions available to a user according to
+their Student, Faculty, Recruiter, or PlacementAdmin role.
+
+1.4 REFERENCES
+--------------
+
+List the actual sources used in the final report, including title, publisher or
+organization, version/date when available, and URL/access date. Suggested
+references to verify and cite:
+- SkillSetu source repository and its README and data dictionary.
+- Django documentation, for the Django version used by the project.
+- Python documentation, for the Python version used.
+- Chart.js documentation, if discussing dashboard charts.
+- OWASP documentation, if discussing web application security.
+- The supplied "Project Report Format (1)" document, if your course requires
+  acknowledging the template.
+
+Do not list technologies or sources as references unless the project or report
+actually uses them.
+
+1.5 OVERVIEW
+------------
+
+Explain that Section 2 describes the product and users; Section 3 specifies
+interfaces and functional/non-functional requirements; Section 4 describes
+analysis models such as the DFD; Sections 5 and 6 provide repository and
+deployment links.
+
+======================================================================
+2. GENERAL DESCRIPTION
+======================================================================
+
+This section gives context about the system and its users. Detailed, testable
+requirements are listed in Section 3.
+
+2.1 PRODUCT PERSPECTIVE
+-----------------------
+
+SkillSetu is a browser-based web application implemented with Django. A user
+interacts with server-rendered pages and browser-side JavaScript. Django URL
+routes and views apply role and workflow logic; application data is managed
+through Django's ORM and a relational database. The checked-in project is
+configured for SQLite by default; describe PostgreSQL only if it is configured
+for the deployment being reported.
+
+The application includes public pages, authentication, and separate Student,
+Faculty, Recruiter, and Placement Admin workspaces. Django's built-in
+administration interface is separate from the Placement Admin workspace.
+
+Add a simple architecture diagram:
+User browser -> Django routes/views/forms -> application services and ORM ->
+SQLite database (or the actual configured database).
+Show browser-side charting and the isolated JavaScript challenge runner as
+browser-side components, not server-side code execution.
+
+2.2 PRODUCT FUNCTIONS
+---------------------
+
+Summarize the main functions:
+- Register users with role-appropriate fields, log in, log out, and direct
+  users to their role dashboard.
+- Create and maintain student, faculty, recruiter, and company records.
+- Submit skill evidence and allow faculty to verify or reject it.
+- Display verified skills in a student skill passport.
+- List opportunities, evaluate eligibility and skill match, and submit
+  applications.
+- Let recruiters review candidates, change pipeline stages, schedule
+  interviews, and manage opportunities and challenges.
+- Track internship weekly logs with sequential hash links and mentor sign-off.
+- Submit and grade challenge responses; optionally run JavaScript in the
+  browser sandbox.
+- Allow faculty to supervise students and propose curriculum changes.
+- Allow Placement Admin users to review/approve companies and view placement
+  information.
+
+2.3 USER CHARACTERISTICS
+------------------------
+
+Student: Maintains academic and skill information, supplies evidence, searches
+opportunities, applies, tracks internships, and submits challenges. Basic web
+browser skills are assumed.
+
+Faculty: Reviews skill evidence and internship logs, oversees department
+students, and contributes curriculum proposals.
+
+Recruiter: Represents a company, manages opportunities and challenges, reviews
+applicants, schedules interviews, and progresses candidates.
+
+Placement Admin: Oversees company approval and placement activity across the
+institution.
+
+Public visitor: Views public information and any passport page intentionally
+shared with them.
+
+2.4 GENERAL CONSTRAINTS
+----------------------
+
+- The application requires a supported Python environment and installed
+  project dependencies; record the exact tested versions in the final report.
+- The application uses Django authentication and role-specific access rules.
+- Student skill matching depends on evidence verification and freshness rules.
+- The challenge runner is limited to JavaScript and browser execution.
+- File uploads, database choice, hosting, HTTPS, and resource limits depend on
+  deployment configuration.
+- Any production use requires appropriate operational security, backups, and
+  hosting configuration beyond a local development server.
+
+2.5 ASSUMPTIONS AND DEPENDENCIES
+-------------------------------
+
+- Users have access to a modern web browser and network connection to the
+  application.
+- Students, faculty, recruiters, and Placement Admins provide accurate
+  information and use their assigned accounts.
+- Departments, skills, and opportunities are populated and maintained by
+  authorized users or demo seed data.
+- Recruiter access and company status depend on the configured company
+  approval workflow.
+- Email-based account recovery or notifications should not be assumed unless
+  separately configured.
+- The application depends on Django, Python, its installed dependencies, and
+  the configured relational database.
+
+======================================================================
+3. SPECIFIC REQUIREMENTS
+======================================================================
+
+Write each requirement so it is clear and testable. The IDs below are suggested
+identifiers. Keep them stable if referenced by diagrams or test cases.
+Priority: P1 = essential; P2 = important; P3 = optional/limited.
+
+3.1 EXTERNAL INTERFACE REQUIREMENTS
+-----------------------------------
+
+3.1.1 User Interfaces
+~~~~~~~~~~~~~~~~~~~~~
+
+Describe the public home/about/features/opportunities/contact pages; login and
+role-specific registration; and dashboards and workflows for all four roles.
+Describe forms, tables, status messages, navigation, responsive layouts, and
+the student profile-completion indicator. Include screenshots of the actual
+submitted UI for each role and key workflows.
+
+3.1.2 Hardware Interfaces
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+No specialized hardware interface is required. The user needs a computer,
+tablet, or phone capable of running a supported browser. The hosting
+environment must provide resources suitable for the application and database.
+
+3.1.3 Software Interfaces
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- Server-side framework: Django (project documentation specifies Django 5;
+  include the exact installed version in test environment details).
+- Language/runtime: Python (record the tested version).
+- Database: SQLite in the default project configuration; identify actual
+  deployment database if different.
+- Browser-side components: HTML, CSS, JavaScript, and dashboard visualization
+  libraries present in the project.
+- Authentication and persistence are handled through Django and its ORM.
+- Challenge code execution is browser-side JavaScript in a sandboxed iframe
+  with a short timeout; no server-side execution.
+
+3.1.4 Communications Interfaces
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Users communicate with the web application over HTTP in local development and
+should use HTTPS in a public deployment. The application uses standard browser
+HTTP requests and form submissions. State whether any external API, email, or
+third-party service is configured; do not imply one is present without
+evidence.
+
+3.2 FUNCTIONAL REQUIREMENTS
+---------------------------
+
+3.2.1 Account registration, login, and logout (FR-01)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Users need authenticated access to role-appropriate workspaces.
+Inputs: Name, email, username, password, selected role, and role-specific
+details. Student inputs include department, roll number, and CGPA; faculty
+inputs include department and designation; recruiter inputs include company,
+industry, and designation.
+Processing: Validate required fields and uniqueness; create the user and
+related profile; direct the user according to role and company approval state.
+Outputs: Validation messages or a successful account/login state and the
+appropriate destination.
+Error handling: Reject invalid or duplicate values and invalid credentials;
+do not grant access to protected pages when unauthenticated.
+Priority: P1.
+
+3.2.2 Role-specific access and dashboards (FR-02)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Each user role requires relevant overview and actions.
+Inputs: Authenticated user and requested dashboard/page.
+Processing: Check authentication and role before providing role-specific data
+or actions.
+Outputs: Correct dashboard or workflow page; unauthorized users are redirected
+or denied.
+Error handling: Anonymous users are redirected to login; wrong-role access
+returns the configured safe dashboard/denial behavior rather than exposing
+another role's data.
+Priority: P1.
+
+3.2.3 Student skill records and verification (FR-03)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Students record skills and provide supporting evidence.
+Inputs: Skill, proficiency level, evidence source, and optional evidence URL or
+file.
+Processing: Save the skill record as pending review; faculty can verify or
+reject evidence.
+Outputs: Student sees skill and verification state; faculty sees reviewable
+records; verified skills can contribute to matching and passport display if
+they meet freshness rules.
+Error handling: Validate form data and permissions; display validation errors
+without silently accepting invalid data.
+Priority: P1.
+
+3.2.4 Skill passport (FR-04)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Students need a shareable record of verified skills.
+Inputs: Student passport identifier and skill records.
+Processing: Resolve the UUID and present eligible verified skills without
+exposing unrelated private account information.
+Outputs: Passport page for the identified student.
+Error handling: Handle invalid identifiers or unavailable records safely.
+Priority: P1.
+
+3.2.5 Opportunity browsing and matching (FR-05)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Students need to find relevant, available opportunities.
+Inputs: Student department, CGPA, fresh verified skill levels; opportunity
+requirements, department eligibility, CGPA minimum, and skill weights.
+Processing: Check eligibility and calculate a weighted skill match. For
+required skills, only verified records refreshed within the configured
+freshness period count. Show missing/weak skills and eligibility reasons.
+Outputs: Opportunity list with match information and eligibility.
+Error handling: Show a useful empty state when there are no available
+opportunities; prevent applications where eligibility rules disallow them.
+Priority: P1.
+
+3.2.6 Applications and candidate pipeline (FR-06)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Students apply to opportunities and recruiters manage resulting
+candidates.
+Inputs: Student's selected opportunity; recruiter actions on an application.
+Processing: Create one application per student/opportunity; save match score
+and application stage history; allow authorized recruiter pipeline updates.
+Outputs: Student sees application and current stage; the recruiter associated
+with the opportunity's company can see and process the applicant.
+Error handling: Prevent duplicate applications and unauthorized or invalid
+stage changes; show status/error feedback.
+Priority: P1.
+
+3.2.7 Interviews and offers (FR-07)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Recruiters need to arrange interviews and communicate candidate
+progress.
+Inputs: Application, interview schedule/mode/location, and recruiter action.
+Processing: Save interview details and update the application workflow;
+support offer response where provided.
+Outputs: Recruiter sees scheduled interview and candidate status; student sees
+their application/interview/offer information.
+Error handling: Validate required values and ensure only authorized users can
+change the relevant application.
+Priority: P1.
+
+3.2.8 Internship weekly logs and sign-off (FR-08)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Students record internship progress and mentors review it.
+Inputs: Internship, weekly work summary, hours, student signature, and
+authorized mentor sign-off.
+Processing: Save logs in sequence, link each log to its predecessor using the
+project's hash-chain mechanism, and record mentor sign-off metadata.
+Outputs: Student and authorized faculty/mentor can view logs and sign-off state.
+Error handling: Validate hours and required text; reject unauthorized sign-off
+and invalid log sequence/integrity.
+Priority: P1.
+
+3.2.9 Challenges and submissions (FR-09)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Recruiters publish challenges and students submit solutions.
+Inputs: Challenge response and optional repository URL/code; recruiter grading
+data.
+Processing: Save submission and grading result. If used, run JavaScript only
+in the browser sandbox with a character limit and execution timeout.
+Outputs: Submission and grade/status as appropriate to the user's role.
+Error handling: Validate inputs, permissions, and deadlines as implemented;
+stop timed-out browser execution. Do not represent the runner as a general
+compiler or execute user code on the server.
+Priority: P1 for challenge workflow; P2 for optional JavaScript runner.
+
+3.2.10 Faculty supervision and curriculum proposals (FR-10)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Faculty need to monitor students and propose curriculum changes.
+Inputs: Department/student records, skill and internship states, proposal
+details, and related course/skills.
+Processing: Display relevant student progress and save curriculum proposals
+for the configured review workflow.
+Outputs: Faculty cohort and proposal views; authorized users can review
+proposals according to implemented workflow.
+Error handling: Enforce role permissions and validate required proposal data.
+Priority: P2.
+
+3.2.11 Recruiter company and opportunity management (FR-11)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Recruiters need to manage their company profile and openings.
+Inputs: Company/profile details and opportunity title, description, type,
+requirements, eligibility, deadline, and active state.
+Processing: Validate data and associate opportunities with the recruiter's
+company; support create/edit/activate/deactivate actions as implemented.
+Outputs: Recruiter sees managed openings; eligible active opportunities can be
+shown to students.
+Error handling: Reject invalid data and unauthorized cross-company changes.
+Priority: P1.
+
+3.2.12 Placement administration (FR-12)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Introduction: Placement administrators oversee company onboarding and
+placement activity.
+Inputs: Pending company records and placement data.
+Processing: Review company information and approve/reject companies; present
+administrative dashboard data.
+Outputs: Company approval state and placement overview.
+Error handling: Restrict administrative actions to Placement Admin users.
+Priority: P1.
+
+3.5 NON-FUNCTIONAL REQUIREMENTS
+-------------------------------
+
+Use measurable acceptance criteria where the team can test them. The following
+are suggested targets to confirm, not claims that performance testing has
+already proven them:
+
+3.5.1 Performance
+~~~~~~~~~~~~~~~~~
+- Suggested target: Under the documented test environment and representative
+  demo dataset, 95% of normal dashboard and list-page requests complete within
+  2 seconds, excluding network latency. Measure and report actual results if
+  performance testing is performed.
+- Challenge JavaScript execution is limited by the runner's configured short
+  timeout; document the current timeout as observed in the implementation.
+
+3.5.2 Reliability
+~~~~~~~~~~~~~~~~~
+- Invalid form submissions should return validation feedback and should not
+  create invalid records.
+- Application stage changes and internship logs should preserve their
+  associated history/integrity data as implemented.
+- Include actual test outcomes from the final submitted code version.
+
+3.5.3 Availability
+~~~~~~~~~~~~~~~~~~
+- Availability depends on hosting, database, and network operations. Define a
+  target only if the project is deployed and monitored; otherwise state that
+  uptime has not been measured in this academic prototype.
+
+3.5.4 Security
+~~~~~~~~~~~~~~
+- Protected pages and actions require authentication and the appropriate role.
+- Forms that change data use Django's CSRF protections.
+- Passwords are handled using Django's password hashing/authentication
+  mechanisms.
+- User-supplied JavaScript is not run on the server; the optional runner uses a
+  sandboxed browser context, a code-size limit, and execution timeout.
+- State that a formal security audit or penetration test has not been done
+  unless one was actually conducted.
+
+3.5.5 Maintainability
+~~~~~~~~~~~~~~~~~~~~~
+- Keep features separated into Django apps and use migrations for model
+  changes.
+- Document setup, demo data, role workflows, and data models.
+- A new developer should be able to install dependencies, migrate the
+  database, seed demo data, and start the application using the README steps.
+
+3.5.6 Portability
+~~~~~~~~~~~~~~~~~
+- The application is browser-based and should be usable on current desktop and
+  mobile browsers. State the browsers/devices actually tested.
+- The default development database is SQLite. Other database support should
+  only be claimed after configuration and testing.
+
+3.7 DESIGN CONSTRAINTS
+----------------------
+
+- Django/Python application architecture and Django ORM are used.
+- The default local setup uses SQLite.
+- Role-specific permissions and company approval affect which functions are
+  available.
+- The optional challenge runner is JavaScript-only and browser-side.
+- Deployment-specific constraints include server resources, file storage,
+  HTTPS, database configuration, and allowed-host settings.
+
+3.9 OTHER REQUIREMENTS
+----------------------
+
+- Demo seed data and demo credentials are for development/demo use only;
+  change or disable them before a public production deployment.
+- Include clear empty states and validation feedback.
+- Use screenshots that do not expose real personal data or credentials.
+- Document limitations and distinguish implemented functionality from future
+  improvements.
+
+======================================================================
+4. ANALYSIS MODELS
+======================================================================
+
+Explain that the models below represent actors, data stores, and processes in
+SkillSetu, and connect them to the FR identifiers in Section 3. Add diagrams
+created by your team; the text below is a guide, not a substitute for the
+required diagram.
+
+Suggested actors:
+- Student
+- Faculty
+- Recruiter
+- Placement Admin
+- Public visitor
+
+Suggested use cases:
+- Register/login/logout
+- Maintain profile and submit skill evidence
+- Verify or reject a skill
+- View skill passport
+- Browse/match/apply for opportunity
+- Review/manage candidate and schedule interview
+- Record/sign off internship weekly log
+- Publish challenge, submit solution, grade submission
+- Propose curriculum change
+- Approve company
+
+4.1 DATA FLOW DIAGRAMS (DFD)
+----------------------------
+
+DFD Level 0 (context diagram):
+Draw SkillSetu as one central process. Show data flows:
+- Student -> SkillSetu: registration/profile, skills/evidence, applications,
+  internship logs, challenge submissions.
+- SkillSetu -> Student: match results, application/interview status, passport,
+  notifications/status.
+- Faculty -> SkillSetu: verification decisions, internship sign-offs,
+  curriculum proposals.
+- SkillSetu -> Faculty: student records and review queues.
+- Recruiter -> SkillSetu: company/opportunity/challenge data, candidate
+  decisions, interview schedules, grades.
+- SkillSetu -> Recruiter: applicants, match/application details, submissions.
+- Placement Admin -> SkillSetu: company approval/rejection actions.
+- SkillSetu -> Placement Admin: company and placement dashboard information.
+
+DFD Level 1 (decomposition):
+Show processes for (1) identity and role access, (2) student profile and skill
+evidence, (3) skill verification and passport, (4) opportunity matching and
+application, (5) recruiter candidate/interview pipeline, (6) internship logs
+and sign-off, (7) challenges/submissions/grading, and (8) company approval and
+analytics.
+
+Suggested data stores: Users and role profiles; Departments; Skills and skill
+evidence; Companies and Opportunities; Applications and interview slots;
+Internships and weekly logs; Challenges and submissions; Curriculum proposals;
+Notifications.
+
+Add a short explanation for each diagram, identify external entities and data
+stores, and reference the related FR numbers. Do not show the browser-side code
+runner as a server process.
+
+======================================================================
+5. GITHUB LINK
+======================================================================
+
+Repository URL: [Paste the actual repository URL here]
+
+If the repository is private or unavailable to the assessor, follow course
+instructions for sharing access. Confirm the URL opens and points to the
+version described in this report.
+
+======================================================================
+6. DEPLOYED LINK
+======================================================================
+
+Deployment URL: [Paste the actual deployed application URL here]
+
+If the project is only running locally, state: "No public deployment; run
+locally using the instructions in the repository README." Do not use
+127.0.0.1 as a public deployment link. Verify the deployed URL and test the
+main role workflows before submission.
+
+======================================================================
+APPENDIX: IMPLEMENTATION AND EVIDENCE TO ADD
+======================================================================
+
+Recommended screenshots:
+1. Public home page.
+2. Student registration and role-specific fields.
+3. Student dashboard showing profile completion and skills.
+4. Skill evidence and verification status.
+5. Skill passport.
+6. Opportunity match and application page.
+7. Student application history.
+8. Faculty student/review workspace.
+9. Recruiter opportunity and candidate pipeline.
+10. Interview scheduling or candidate status.
+11. Internship weekly log and mentor sign-off.
+12. Challenge submission/runner (label JavaScript-only).
+13. Placement Admin company review.
+14. Mobile/responsive view.
+
+Recommended testing evidence:
+- Include the exact command, date, environment, test count, pass/fail result,
+  and any known limitations from the final code version.
+- Include tests for registration/login/logout, role access, skill verification,
+  matching/eligibility, application visibility to recruiters, interview or
+  offer flow, internship hash-chain/sign-off, challenge submission, and
+  company approval.
+- Do not copy test counts from earlier development runs; rerun tests on the
+  final version and report the actual result.
+
+End of report content guide.

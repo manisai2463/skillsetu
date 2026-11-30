@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="dashboard">
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark"></span><span>SkillSetu</span></a>
+    <nav class="sidebar-nav">
+      {% block nav %}{% endblock %}
+    </nav>
+  </aside>
+  <main class="main">
+    <header class="top-header">
+      <div class="header-title"><button type="button" class="mobile-menu" data-nav-toggle aria-label="Open navigation"><i data-lucide="menu"></i></button><div><div class="breadcrumb">{% block breadcrumb %}Workspace / Overview{% endblock %}</div><h1>{% block page_title %}Dashboard{% endblock %}</h1></div></div>
+      <div class="header-user"><span>{{ request.user.get_full_name|default:request.user.username }}</span><span class="user-avatar">{{ request.user.first_name|first|upper|default:"S" }}</span></div>
+    </header>
+    <div class="page">
+      {% if messages %}<div class="messages">{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

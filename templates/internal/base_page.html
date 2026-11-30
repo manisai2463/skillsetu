@@ -1,0 +1,18 @@
+{% extends "dashboards/base.html" %}
+{% block page_title %}{{ page_title|default:"Workspace" }}{% endblock %}
+{% block breadcrumb %}Workspace / {{ request.resolver_match.kwargs.page|title }}{% endblock %}
+{% block nav %}
+<a href="{% if request.user.role == 'Student' %}{% url 'student_dashboard' %}{% elif request.user.role == 'Faculty' %}{% url 'faculty_dashboard' %}{% elif request.user.role == 'Recruiter' %}{% url 'recruiter_dashboard' %}{% else %}{% url 'admin_dashboard' %}{% endif %}"><i data-lucide="layout-dashboard"></i>Overview</a>
+<a class="active" href="#"><i data-lucide="folder"></i>{{ request.resolver_match.kwargs.page|title }}</a>
+{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<div class="panel"><div class="panel-header"><h3>{{ request.resolver_match.kwargs.page|title }}</h3><button class="btn btn-outline" style="min-height:36px">New record</button></div>
+<div class="panel-body">
+<div class="data-layout"><div>
+<table class="table"><thead><tr><th>Record</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead><tbody>
+<tr><td>Active {{ request.resolver_match.kwargs.page|title }} record</td><td><span class="status">Active</span></td><td>Today</td><td><a style="color:var(--secondary);font-weight:700">Open</a></td></tr>
+<tr><td>Pending review item</td><td><span class="status">Pending</span></td><td>Yesterday</td><td><a style="color:var(--secondary);font-weight:700">Review</a></td></tr>
+</tbody></table></div><aside><div class="panel"><div class="panel-header"><h3>Filters</h3></div><div class="panel-body"><div class="field"><label>Status</label><select><option>All records</option><option>Active</option><option>Pending</option></select></div><button class="btn btn-primary" style="width:100%">Apply filters</button></div></div></aside></div>
+</div></div>
+{% endblock %}

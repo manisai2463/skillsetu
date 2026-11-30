@@ -1,0 +1,13 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Skill Verifications — SkillSetu{% endblock %}{% block page_title %}Skill Verifications{% endblock %}{% block breadcrumb %}Workspace / Faculty / Verifications{% endblock %}
+{% block nav %}
+<a href="{% url 'faculty_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a><a href="{% url 'faculty_page' 'students' %}"><i data-lucide="users"></i>My Students</a><a class="active" href="{% url 'faculty_page' 'verifications' %}"><i data-lucide="badge-check"></i>Skill Verifications</a><a href="{% url 'faculty_page' 'internships' %}"><i data-lucide="clipboard-check"></i>Internship Logs</a><a href="{% url 'faculty_page' 'curriculum' %}"><i data-lucide="library-big"></i>Curriculum</a>{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<div class="panel"><div class="panel-header"><div><h3>Pending evidence review</h3><span style="font-size:12px;color:var(--muted)">Verify evidence before it contributes to matching or the public passport.</span></div><span class="status">{{ pending_verifications|length }} pending</span></div>
+{% if pending_verifications %}<div class="verification-list">{% for item in pending_verifications %}
+<article class="verification-row"><div class="verification-main"><div class="eyebrow">{{ item.student.department.name }} · {{ item.student.roll_number }}</div><h3>{{ item.skill.name }} <span class="status">Level {{ item.level }}/5</span></h3><p>{{ item.student.user.get_full_name|default:item.student.user.username }} · Evidence from {{ item.get_source_display }} · Refreshed {{ item.last_refreshed|date:"M j, Y" }}</p>{% if item.evidence_url %}<a href="{{ item.evidence_url }}" target="_blank" rel="noopener">Open evidence link</a>{% elif item.evidence_file %}<a href="{{ item.evidence_file.url }}">Download evidence file</a>{% else %}<span class="status status-ineligible">No evidence attached</span>{% endif %}</div>
+<div class="verification-actions"><form method="post">{% csrf_token %}<input type="hidden" name="student_skill_id" value="{{ item.pk }}"><button class="btn btn-primary" name="action" value="verify" type="submit">Verify skill</button></form><form method="post">{% csrf_token %}<input type="hidden" name="student_skill_id" value="{{ item.pk }}"><button class="btn btn-outline" name="action" value="reject" type="submit">Return for revision</button></form></div></article>
+{% endfor %}</div>{% else %}<div class="empty-state"><i data-lucide="badge-check"></i><h3>All caught up</h3><p>There are no pending skill requests in your department.</p></div>{% endif %}
+</div>
+{% endblock %}

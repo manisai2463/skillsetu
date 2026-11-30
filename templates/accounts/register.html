@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Register — SkillSetu{% endblock %}
+{% block body %}
+<main class="auth-page">
+  <section class="auth-art">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark"></span><span>SkillSetu</span></a>
+    <div><div class="eyebrow">Join SkillSetu</div><h1>Your role. Your workspace.</h1><p>Create a dedicated account for your place in the academia–industry community.</p></div>
+    <p>Recruiter companies are reviewed by the Placement Admin before they can publish opportunities.</p>
+  </section>
+  <section class="auth-panel">
+    <form class="auth-form" method="post" novalidate>
+      {% csrf_token %}
+      <h2>Create account</h2>
+      <p style="color:var(--muted)">Choose the account type that best describes you.</p>
+      {{ form.non_field_errors }}
+      <div class="role-grid role-selector">
+        {% for choice in form.role %}
+          <label class="role-option{% if choice.data.value == form.role.value %} selected{% endif %}" for="{{ choice.id_for_label }}">
+            {{ choice.tag }}<span>{{ choice.choice_label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      {{ form.role.errors }}
+
+      <div class="form-row" style="margin-top:18px">
+        <div class="field"><label for="{{ form.first_name.id_for_label }}">First name</label>{{ form.first_name }}{{ form.first_name.errors }}</div>
+        <div class="field"><label for="{{ form.last_name.id_for_label }}">Last name</label>{{ form.last_name }}{{ form.last_name.errors }}</div>
+      </div>
+      <div class="field"><label for="{{ form.email.id_for_label }}">Email address</label>{{ form.email }}{{ form.email.errors }}</div>
+      <div class="field"><label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}{{ form.username.errors }}</div>
+      <div class="form-row">
+        <div class="field"><label for="{{ form.password1.id_for_label }}">Password</label>{{ form.password1 }}{{ form.password1.errors }}</div>
+        <div class="field"><label for="{{ form.password2.id_for_label }}">Confirm password</label>{{ form.password2 }}{{ form.password2.errors }}</div>
+      </div>
+      <div class="field"><label for="{{ form.phone.id_for_label }}">Phone <span style="color:var(--muted);font-weight:400">(optional)</span></label>{{ form.phone }}{{ form.phone.errors }}</div>
+
+      <section class="role-fields" data-role-fields="Student">
+        <h3 class="role-form-heading">Student details</h3>
+        <p class="role-form-copy">Used to verify your academic profile and calculate opportunity eligibility.</p>
+        <div class="field"><label for="{{ form.department.id_for_label }}">Department</label>{{ form.department }}{{ form.department.errors }}</div>
+        <div class="form-row">
+          <div class="field"><label for="{{ form.roll_number.id_for_label }}">Student roll number</label>{{ form.roll_number }}{{ form.roll_number.errors }}</div>
+          <div class="field"><label for="{{ form.cgpa.id_for_label }}">Current CGPA (0–10)</label>{{ form.cgpa }}{{ form.cgpa.errors }}</div>
+        </div>
+      </section>
+
+      <section class="role-fields" data-role-fields="Faculty" hidden>
+        <h3 class="role-form-heading">Faculty details</h3>
+        <p class="role-form-copy">Your department determines the students and academic proposals in your workspace.</p>
+        <div class="field"><label for="{{ form.faculty_department.id_for_label }}">Department</label>{{ form.faculty_department }}{{ form.faculty_department.errors }}</div>
+        <div class="field"><label for="{{ form.faculty_designation.id_for_label }}">Designation</label>{{ form.faculty_designation }}{{ form.faculty_designation.errors }}</div>
+      </section>
+
+      <section class="role-fields" data-role-fields="Recruiter" hidden>
+        <h3 class="role-form-heading">Recruiter and company details</h3>
+        <p class="role-form-copy">Company details are reviewed before your recruiter workspace can publish openings.</p>
+        <div class="field"><label for="company_name">Company name</label>{{ form.company_name }}{{ form.company_name.errors }}</div>
+        <div class="form-row">
+          <div class="field"><label for="company_industry">Industry</label>{{ form.company_industry }}{{ form.company_industry.errors }}</div>
+          <div class="field"><label for="{{ form.recruiter_designation.id_for_label }}">Your job title</label>{{ form.recruiter_designation }}{{ form.recruiter_designation.errors }}</div>
+        </div>
+        <div class="field"><label for="company_website">Company website <span style="color:var(--muted);font-weight:400">(optional)</span></label>{{ form.company_website }}{{ form.company_website.errors }}</div>
+      </section>
+
+      <button class="btn btn-primary" style="width:100%;margin-top:8px">Create my account</button>
+      <p style="text-align:center;color:var(--muted);font-size:13px">Already registered? <a href="{% url 'login' %}" style="color:var(--secondary);font-weight:700">Sign in</a></p>
+    </form>
+  </section>
+</main>
+<script>
+(() => {
+  const panels = document.querySelectorAll("[data-role-fields]");
+  const choices = document.querySelectorAll('input[name="role"]');
+  const updateRoleFields = () => {
+    const selected = document.querySelector('input[name="role"]:checked');
+    if (!selected) return;
+    panels.forEach((panel) => {
+      const active = panel.dataset.roleFields === selected.value;
+      panel.hidden = !active;
+      panel.querySelectorAll("input, select, textarea").forEach((field) => { field.disabled = !active; });
+    });
+    document.querySelectorAll(".role-option").forEach((label) => {
+      label.classList.toggle("selected", label.contains(selected));
+    });
+  };
+  choices.forEach((choice) => choice.addEventListener("change", updateRoleFields));
+  updateRoleFields();
+})();
+</script>
+{% endblock %}

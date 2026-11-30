@@ -1,0 +1,44 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Faculty Dashboard — SkillSetu{% endblock %}
+{% block page_title %}Faculty Dashboard{% endblock %}
+{% block breadcrumb %}Workspace / Faculty / Overview{% endblock %}
+{% block nav %}
+<a class="active" href="{% url 'faculty_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a>
+<a href="{% url 'faculty_page' 'students' %}"><i data-lucide="users"></i>My Students</a>
+<a href="{% url 'faculty_page' 'verifications' %}"><i data-lucide="badge-check"></i>Skill Verifications</a>
+<a href="{% url 'faculty_page' 'internships' %}"><i data-lucide="clipboard-check"></i>Internship Logs</a>
+<a href="{% url 'faculty_page' 'curriculum' %}"><i data-lucide="library-big"></i>Curriculum</a>
+{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<section class="welcome"><div><h2>{{ faculty.user.get_full_name|default:request.user.username }}</h2><p>{{ faculty.department.name }} · Faculty workspace</p></div><a class="btn btn-accent" href="{% url 'faculty_page' 'verifications' %}">Review {{ pending_skill_count }} requests</a></section>
+<section class="metric-grid">
+  <div class="metric"><div class="metric-label">Students in cohort</div><strong>{{ students.count }}</strong><a class="metric-change" href="{% url 'faculty_page' 'students' %}">Open student list</a></div>
+  <div class="metric"><div class="metric-label">Skill verifications</div><strong>{{ pending_skill_count }}</strong><a class="metric-change" href="{% url 'faculty_page' 'verifications' %}">Review pending skills</a></div>
+  <div class="metric"><div class="metric-label">Internship log sign-offs</div><strong>{{ pending_log_count }}</strong><a class="metric-change" href="{% url 'faculty_page' 'internships' %}">Review weekly logs</a></div>
+  <div class="metric"><div class="metric-label">Students needing guidance</div><strong>{{ guidance_count }}</strong><a class="metric-change" href="{% url 'faculty_page' 'students' %}">View cohort</a></div>
+</section>
+<section class="content-grid">
+  <div>
+    <div class="panel"><div class="panel-header"><h3>Verified skill distribution</h3><span class="status">{{ faculty.department.name }}</span></div><div class="panel-body">{% if skill_distribution %}<canvas id="facultyChart" height="210"></canvas>{{ skill_distribution|json_script:"faculty-skill-data" }}{% else %}<div class="empty-state"><p>Verified student skills will appear in this chart.</p></div>{% endif %}</div></div>
+    <div class="panel"><div class="panel-header"><h3>Students requiring verification</h3><a href="{% url 'faculty_page' 'verifications' %}" style="color:var(--secondary);font-size:12px;font-weight:700">Review all</a></div>
+      {% if pending_skills %}<div class="table-wrap"><table class="table"><thead><tr><th>Student</th><th>Skill</th><th>Level</th><th>Action</th></tr></thead><tbody>{% for item in pending_skills %}<tr><td>{{ item.student.user.get_full_name|default:item.student.roll_number }}</td><td>{{ item.skill.name }}</td><td>{{ item.level }}/5</td><td><a href="{% url 'faculty_page' 'verifications' %}">Review</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><p>No pending skill requests in your department.</p></div>{% endif %}
+    </div>
+    <div class="panel"><div class="panel-header"><h3>Curriculum proposals</h3><a href="{% url 'faculty_page' 'curriculum' %}" style="color:var(--secondary);font-size:12px;font-weight:700">Open proposal board</a></div>
+      {% if proposals %}<table class="table"><thead><tr><th>Proposal</th><th>Course</th><th>Status</th><th>Industry endorsements</th></tr></thead><tbody>{% for proposal in proposals %}<tr><td>{{ proposal.title }}</td><td>{{ proposal.course.code }}</td><td><span class="status">{{ proposal.status }}</span></td><td>{{ proposal.endorsements.count }}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty-state"><p>No proposals yet. Submit a curriculum update to start collaboration.</p><a class="btn btn-primary" href="{% url 'faculty_page' 'curriculum' %}">Create proposal</a></div>{% endif %}
+    </div>
+  </div>
+  <aside>
+    <div class="panel"><div class="panel-header"><h3>Weekly logs awaiting sign-off</h3></div><div class="panel-body">
+      {% for log in pending_logs %}<div class="notification-row"><div class="notification-icon"><i data-lucide="file-check-2"></i></div><div><strong style="font-size:12px">{{ log.internship.student.user.get_full_name|default:log.internship.student.roll_number }}</strong><div style="font-size:11px;color:var(--muted)">Week {{ log.week_number }} · {{ log.internship.opportunity.title }}</div></div></div>{% empty %}<div class="empty-state"><p>No logs waiting for sign-off.</p></div>{% endfor %}
+      <a class="btn btn-outline" style="width:100%;margin-top:12px" href="{% url 'faculty_page' 'internships' %}">Open internship reviews</a>
+    </div></div>
+    <div class="panel"><div class="panel-header"><h3>Recent notifications</h3></div><div class="panel-body">
+      {% for notice in notifications %}<div class="notification-row"><div class="notification-icon"><i data-lucide="bell"></i></div><div><strong style="font-size:12px">{{ notice.title }}</strong><div style="font-size:11px;color:var(--muted)">{{ notice.message|truncatechars:60 }}</div></div></div>{% empty %}<div class="empty-state"><p>No recent activity.</p></div>{% endfor %}
+    </div></div>
+  </aside>
+</section>
+{% if skill_distribution %}<script>
+document.addEventListener("DOMContentLoaded",()=>{const rows=JSON.parse(document.getElementById("faculty-skill-data").textContent);new Chart(document.getElementById("facultyChart"),{type:"bar",data:{labels:rows.map(x=>x.skill__category__name),datasets:[{label:"Verified skill records",data:rows.map(x=>x.total),backgroundColor:"#244B70"}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,precision:0}}}})});
+</script>{% endif %}
+{% endblock %}

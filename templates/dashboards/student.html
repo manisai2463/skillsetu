@@ -1,0 +1,39 @@
+{% extends "dashboards/base.html" %}
+{% block page_title %}Student Dashboard{% endblock %}{% block breadcrumb %}Workspace / Student / Overview{% endblock %}
+{% block nav %}
+<a class="active" href="{% url 'student_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a>
+<a href="{% url 'student_page' 'passport' %}"><i data-lucide="badge-check"></i>Skill Passport</a>
+<a href="{% url 'student_page' 'skills' %}"><i data-lucide="boxes"></i>My Skills</a>
+<a href="{% url 'student_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a>
+<a href="{% url 'student_page' 'applications' %}"><i data-lucide="clipboard-list"></i>Applications</a>
+<a href="{% url 'student_page' 'internships' %}"><i data-lucide="timer"></i>Internships</a>
+<a href="{% url 'student_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a>
+{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<section class="welcome"><div><h2>Good morning, {{ request.user.first_name|default:request.user.username }}</h2><p>Your profile is {{ profile.profile_completion|default:72 }}% complete. 3 opportunities match your skills.</p></div><a class="btn btn-accent" href="{% url 'student_page' 'opportunities' %}">Explore matches</a></section>
+<section class="metric-grid">
+  <div class="metric"><div class="metric-label">Profile completion</div><strong>{{ profile.profile_completion|default:72 }}%</strong><div class="progress" role="progressbar" aria-label="Profile completion" aria-valuenow="{{ profile.profile_completion|default:72 }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ profile.profile_completion|default:72 }}%"></span></div></div>
+  <div class="metric"><div class="metric-label">Verified skills</div><strong>{{ verified_skill_count|default:0 }}</strong><a class="metric-change" href="{% url 'student_page' 'skills' %}">Review skills and evidence</a></div>
+  <div class="metric"><div class="metric-label">Active applications</div><strong>{{ applications|length|default:4 }}</strong><div class="metric-change">1 interview scheduled</div></div>
+  <div class="metric"><div class="metric-label">Skill match score</div><strong>84%</strong><div class="metric-change">Top 18% of cohort</div></div>
+</section>
+<section class="content-grid">
+  <div>
+    <div class="panel"><div class="panel-header"><h3>Recommended opportunities</h3><a href="{% url 'student_page' 'opportunities' %}" style="color:var(--secondary);font-size:12px;font-weight:700">View all</a></div><div class="panel-body">
+      {% for opportunity in opportunities|slice:":3" %}
+      <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:12px 0"><div><strong style="font-size:14px">{{ opportunity.title }}</strong><div style="color:var(--muted);font-size:12px;margin-top:4px">{{ opportunity.company.name }} · {{ opportunity.location }}</div></div><span class="status">{{ opportunity.opportunity_type }}</span></div>
+      {% empty %}<div class="empty-state"><i data-lucide="briefcase-business"></i><p>No recommendations available yet.</p></div>{% endfor %}
+    </div></div>
+    <div class="panel"><div class="panel-header"><h3>Skill gap analysis</h3><span class="status">Radar view</span></div><div class="panel-body"><canvas id="skillRadar" height="220"></canvas></div></div>
+  </div>
+  <aside>
+    <div class="panel"><div class="panel-header"><h3>Upcoming interviews</h3></div><div class="panel-body"><div style="border-left:3px solid var(--accent);padding:8px 12px"><strong style="font-size:13px">Technical interview</strong><div style="color:var(--muted);font-size:12px;margin-top:5px">Dec 2 · 10:30 AM</div></div></div></div>
+    <div class="panel"><div class="panel-header"><h3>Recent notifications</h3></div><div class="panel-body">
+      {% for notice in notifications|slice:":4" %}<div class="notification-row"><div class="notification-icon"><i data-lucide="bell"></i></div><div><strong style="font-size:12px">{{ notice.title }}</strong><div style="color:var(--muted);font-size:11px">{{ notice.message|truncatechars:55 }}</div></div></div>
+      {% empty %}<div class="notification-row"><div class="notification-icon"><i data-lucide="badge-check"></i></div><div><strong style="font-size:12px">Profile skill verified</strong><div style="color:var(--muted);font-size:11px">Python · verified by faculty</div></div></div>{% endfor %}
+    </div></div>
+  </aside>
+</section>
+<script>document.addEventListener("DOMContentLoaded",()=>{new Chart(document.getElementById("skillRadar"),{type:"radar",data:{labels:["Python","SQL","Cloud","Django","Communication","DSA"],datasets:[{label:"Your level",data:[4,3,2,3,4,3],borderColor:"#244B70",backgroundColor:"rgba(36,75,112,.14)"},{label:"Role demand",data:[5,4,4,4,4,5],borderColor:"#E87532",backgroundColor:"rgba(232,117,50,.08)"}]},options:{plugins:{legend:{position:"bottom"}},scales:{r:{beginAtZero:true,max:5}}}})});</script>
+{% endblock %}

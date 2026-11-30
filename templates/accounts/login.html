@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Login — SkillSetu{% endblock %}
+{% block body %}
+<main class="auth-page">
+  <section class="auth-art">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark"></span><span>SkillSetu</span></a>
+    <div><div class="eyebrow">Welcome back</div><h1>Your career roadmap is ready.</h1><p>Sign in to continue building verified skills, applying to opportunities and tracking your progress.</p></div>
+    <p>Academia–Industry Collaboration Portal</p>
+  </section>
+  <section class="auth-panel"><form class="auth-form" method="post">
+    {% csrf_token %}<h2>Sign in</h2><p style="color:var(--muted)">Use your SkillSetu account to continue.</p>
+    {{ form.non_field_errors }}
+    <div class="field"><label for="id_username">Email or username</label>{{ form.username }}</div>
+    <div class="field"><label for="id_password">Password</label>{{ form.password }}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 20px;font-size:13px"><label><input type="checkbox" name="remember"> Remember me</label><a href="{% url 'password_reset' %}" style="color:var(--secondary);font-weight:700">Forgot password?</a></div>
+    <button class="btn btn-primary" style="width:100%">Sign in <i data-lucide="arrow-right"></i></button>
+    <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:22px">New to SkillSetu? <a href="{% url 'register' %}" style="color:var(--secondary);font-weight:700">Create an account</a></p>
+  </form></section>
+</main>
+{% endblock %}

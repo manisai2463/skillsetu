@@ -1,0 +1,31 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Skill Passport — SkillSetu{% endblock %}
+{% block page_title %}Skill Passport{% endblock %}
+{% block breadcrumb %}Workspace / Student / Skill Passport{% endblock %}
+{% block nav %}
+<a href="{% url 'student_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a>
+<a class="active" href="{% url 'student_page' 'passport' %}"><i data-lucide="badge-check"></i>Skill Passport</a>
+<a href="{% url 'student_page' 'skills' %}"><i data-lucide="boxes"></i>My Skills</a>
+<a href="{% url 'student_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a>
+<a href="{% url 'student_page' 'applications' %}"><i data-lucide="clipboard-list"></i>Applications</a>
+<a href="{% url 'student_page' 'internships' %}"><i data-lucide="timer"></i>Internships</a>
+<a href="{% url 'student_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a>
+{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<div class="panel passport-card">
+  <div class="panel-header"><div><h3>Verified Skill Passport</h3><span style="font-size:12px;color:var(--muted)">A portable summary of your verified capabilities</span></div><button class="btn btn-outline no-print" onclick="window.print()"><i data-lucide="printer"></i>Print passport</button></div>
+  <div class="panel-body">
+    <div class="passport-profile">
+      <div class="passport-monogram">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</div>
+      <div><div class="eyebrow">Student profile</div><h2>{{ request.user.get_full_name|default:request.user.username }}</h2><p>{{ profile.department.name }} · {{ profile.roll_number }} · CGPA {{ profile.cgpa }}</p></div>
+      <div class="passport-qr"><img src="data:image/png;base64,{{ passport_qr }}" alt="QR code for public Skill Passport"><a href="{{ passport_url }}" target="_blank" rel="noopener">Open public passport</a></div>
+    </div>
+    <div class="passport-summary"><span><strong>{{ student_skills|length }}</strong> skills recorded</span><span><strong>{{ verified_skill_count }}</strong> verified</span><span>Unique ID <strong>{{ profile.passport_uuid }}</strong></span></div>
+    <h3 style="margin-top:24px">Verified skills</h3>
+    {% if student_skills %}
+    <div class="passport-skill-list">{% for item in student_skills %}{% if item.verified_by %}<div class="passport-skill"><span>{{ item.skill.name }}</span><span>Level {{ item.level }}/5</span><span>{{ item.verified_by.get_full_name|default:item.verified_by.username }}</span></div>{% endif %}{% endfor %}</div>
+    {% else %}<div class="empty-state"><i data-lucide="badge-check"></i><p>Verified skills will appear here after faculty review.</p><a class="btn btn-primary" href="{% url 'student_page' 'skills' %}">Add skills</a></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

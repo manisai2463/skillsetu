@@ -1,0 +1,51 @@
+{% extends "dashboards/base.html" %}
+{% block title %}My Skills — SkillSetu{% endblock %}
+{% block page_title %}My Skills{% endblock %}
+{% block breadcrumb %}Workspace / Student / Skills{% endblock %}
+{% block nav %}
+<a href="{% url 'student_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a>
+<a href="{% url 'student_page' 'passport' %}"><i data-lucide="badge-check"></i>Skill Passport</a>
+<a class="active" href="{% url 'student_page' 'skills' %}"><i data-lucide="boxes"></i>My Skills</a>
+<a href="{% url 'student_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a>
+<a href="{% url 'student_page' 'applications' %}"><i data-lucide="clipboard-list"></i>Applications</a>
+<a href="{% url 'student_page' 'internships' %}"><i data-lucide="timer"></i>Internships</a>
+<a href="{% url 'student_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a>
+{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<p style="color:var(--muted)">Add skills with supporting evidence. Skills remain pending until verified by faculty.</p>
+<div class="data-layout">
+  <section class="panel">
+    <div class="panel-header"><h3>Your skill evidence</h3><span class="status">{{ student_skills|length }} skills</span></div>
+    <div class="panel-body">
+      {% if student_skills %}
+      <table class="table"><thead><tr><th>Skill</th><th>Level</th><th>Evidence</th><th>Verification</th><th>Last refreshed</th></tr></thead><tbody>
+      {% for item in student_skills %}
+      <tr>
+        <td><strong>{{ item.skill.name }}</strong><br><small style="color:var(--muted)">{{ item.skill.category.name }}</small></td>
+        <td>{{ item.level }} / 5</td>
+        <td>{% if item.evidence_url %}<a href="{{ item.evidence_url }}" target="_blank" rel="noopener">Open evidence</a>{% elif item.evidence_file %}<a href="{{ item.evidence_file.url }}">Download</a>{% else %}Not provided{% endif %}</td>
+        <td>{% if item.verification_status == "Verified" %}<span class="status" style="color:var(--success)">Verified by {{ item.verified_by.get_full_name|default:item.verified_by.username }}</span>{% elif item.verification_status == "Rejected" %}<span class="status status-ineligible">Returned for revision</span>{% else %}<span class="status">Pending verification</span>{% endif %}</td>
+        <td>{{ item.last_refreshed|date:"M j, Y" }}{% if item.is_decayed %}<br><span style="color:var(--warning)">Refresh needed</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody></table>
+      {% else %}
+      <div class="empty-state"><i data-lucide="badge-plus"></i><h3>No skills added yet</h3><p>Add your first skill and attach evidence to start your passport.</p></div>
+      {% endif %}
+    </div>
+  </section>
+  <aside class="panel">
+    <div class="panel-header"><h3>Add or refresh a skill</h3></div>
+    <div class="panel-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in skill_form %}
+        <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small style="color:#B54747">{{ error }}</small>{% endfor %}</div>
+        {% endfor %}
+        <button class="btn btn-primary" type="submit" style="width:100%">Save skill and request verification</button>
+      </form>
+    </div>
+  </aside>
+</div>
+{% endblock %}

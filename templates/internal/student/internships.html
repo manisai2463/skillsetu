@@ -1,0 +1,46 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Internships — SkillSetu{% endblock %}
+{% block page_title %}Internship Tracker{% endblock %}
+{% block breadcrumb %}Workspace / Student / Internships{% endblock %}
+{% block nav %}
+<a href="{% url 'student_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a>
+<a href="{% url 'student_page' 'passport' %}"><i data-lucide="badge-check"></i>Skill Passport</a>
+<a href="{% url 'student_page' 'skills' %}"><i data-lucide="boxes"></i>My Skills</a>
+<a href="{% url 'student_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a>
+<a href="{% url 'student_page' 'applications' %}"><i data-lucide="clipboard-list"></i>Applications</a>
+<a class="active" href="{% url 'student_page' 'internships' %}"><i data-lucide="timer"></i>Internships</a>
+<a href="{% url 'student_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a>
+{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<p style="color:var(--muted)">Record your weekly outcomes. Each entry is linked to the preceding log with a SHA-256 hash and submitted for mentor sign-off.</p>
+{% if internships %}
+{% for internship in internships %}
+<section class="panel internship-panel">
+  <div class="panel-header"><div><h3>{{ internship.opportunity.title }}</h3><span style="font-size:12px;color:var(--muted)">{{ internship.opportunity.company.name }} · {{ internship.start_date|date:"M Y" }}{% if internship.end_date %} – {{ internship.end_date|date:"M Y" }}{% endif %}</span></div><span class="status">{{ internship.status }}</span></div>
+  <div class="panel-body">
+    <div class="internship-meta"><span>Mentor: <strong>{{ internship.mentor.get_full_name|default:"Not assigned" }}</strong></span><span>{{ internship.weekly_logs.count }} weekly logs</span>{% if internship.certificate %}<span class="status" style="color:var(--success)">Certificate issued · {{ internship.certificate.issued_at|date:"M j, Y" }}</span>{% endif %}</div>
+    {% if internship.weekly_logs.all %}
+    <div class="internship-timeline">
+      {% for log in internship.weekly_logs.all %}
+      <article class="log-entry"><div class="timeline-marker">{{ log.week_number }}</div><div class="log-content"><div class="log-heading"><strong>Week {{ log.week_number }}</strong><span>{{ log.created_at|date:"M j, Y" }} · {{ log.hours }} hours</span><span class="status">{% if log.mentor_signed %}Mentor signed{% else %}Awaiting mentor{% endif %}</span></div><p>{{ log.work_summary }}</p><small>Chain record: <code>{{ log.current_hash|slice:":20" }}…</code></small></div></article>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty-state"><p>No weekly logs yet. Add your first update below.</p></div>{% endif %}
+    {% if internship.status == "Active" %}
+    <details class="weekly-log-editor"><summary><i data-lucide="plus"></i> Submit next weekly log</summary>
+      <form method="post" class="weekly-log-form">
+        {% csrf_token %}<input type="hidden" name="internship_id" value="{{ internship.pk }}">
+        <div class="field"><label for="{{ weekly_log_form.work_summary.id_for_label }}">Work completed and outcomes</label>{{ weekly_log_form.work_summary }}</div>
+        <div class="form-row"><div class="field"><label for="{{ weekly_log_form.hours.id_for_label }}">Hours worked</label>{{ weekly_log_form.hours }}</div><div class="field"><label for="{{ weekly_log_form.student_signature.id_for_label }}">Type your name to sign</label>{{ weekly_log_form.student_signature }}</div></div>
+        <button type="submit" class="btn btn-primary">Submit log for mentor review</button>
+      </form>
+    </details>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+{% else %}
+<div class="panel empty-state"><i data-lucide="timer"></i><h3>No internship record yet</h3><p>Internships appear here after you join an opportunity.</p><a class="btn btn-primary" href="{% url 'student_page' 'applications' %}">View applications</a></div>
+{% endif %}
+{% endblock %}

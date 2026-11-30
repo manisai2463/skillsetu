@@ -1,0 +1,23 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Candidates — SkillSetu{% endblock %}{% block page_title %}Candidate Pipeline{% endblock %}{% block breadcrumb %}Workspace / Recruiter / Candidates{% endblock %}
+{% block nav %}
+<a href="{% url 'recruiter_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a><a href="{% url 'recruiter_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a><a class="active" href="{% url 'recruiter_page' 'candidates' %}"><i data-lucide="users"></i>Candidates</a><a href="{% url 'recruiter_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a><a href="{% url 'recruiter_page' 'profile' %}"><i data-lucide="building-2"></i>Company profile</a>{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<div class="panel"><div class="panel-header"><div><h3>Applicants for your openings</h3><span style="font-size:12px;color:var(--muted)">Ranked by current verified skill match. Select applied candidates to shortlist in bulk.</span></div><span class="status">{{ ranked_applications|length }} candidates</span></div>
+{% if ranked_applications %}
+<form method="post">{% csrf_token %}
+<div class="table-wrap"><table class="table"><thead><tr><th><input type="checkbox" aria-label="Select all applied candidates" onclick="document.querySelectorAll('.candidate-select').forEach(x=>{if(!x.disabled)x.checked=this.checked})"></th><th>Candidate</th><th>Position</th><th>Match</th><th>Stage</th><th>Skill gaps</th></tr></thead><tbody>
+{% for row in ranked_applications %}<tr><td>{% if row.application.stage == "Applied" %}<input class="candidate-select" type="checkbox" name="application_ids" value="{{ row.application.pk }}" aria-label="Select {{ row.application.student.user.get_full_name }}">{% else %}—{% endif %}</td><td><strong>{{ row.application.student.user.get_full_name|default:row.application.student.roll_number }}</strong><br><small>{{ row.application.student.department.name }} · CGPA {{ row.application.student.cgpa }}</small></td><td>{{ row.application.opportunity.title }}</td><td><strong>{{ row.match.score }}%</strong></td><td><span class="status">{{ row.application.stage }}</span></td><td>{% if row.match.missing %}<span class="candidate-gap">{{ row.match.missing|join:", " }}</span>{% elif row.match.weak %}<span class="candidate-gap">{{ row.match.weak|join:", " }}</span>{% else %}<span style="color:var(--success)">All required skills met</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="pipeline-actions"><button class="btn btn-primary" name="action" value="shortlist" type="submit">Shortlist selected</button><button class="btn btn-outline" name="action" value="offer" type="submit">Send offer to selected</button><button class="btn btn-outline" name="action" value="reject" type="submit" onclick="return confirm('Reject the selected candidates?')">Reject selected</button></div>
+</form>
+{% else %}<div class="empty-state"><i data-lucide="users"></i><h3>No applications yet</h3><p>Once a student applies to one of your active opportunities, their profile and match breakdown will appear here.</p><a class="btn btn-outline" href="{% url 'recruiter_page' 'opportunities' %}">Manage opportunities</a></div>{% endif %}
+</div>
+<div class="panel"><div class="panel-header"><h3>Interview scheduling</h3><span style="font-size:12px;color:var(--muted)">Shortlist a candidate before scheduling</span></div><div class="panel-body">
+{% for row in ranked_applications %}{% if row.application.stage == "Shortlisted" or row.application.stage == "Interview" %}
+<div class="schedule-row"><div><strong>{{ row.application.student.user.get_full_name|default:row.application.student.roll_number }}</strong><div style="font-size:12px;color:var(--muted)">{{ row.application.opportunity.title }} · {{ row.application.get_stage_display }}</div>{% for slot in row.application.interviews.all %}<div class="scheduled-slot">{{ slot.scheduled_at|date:"M j, Y g:i A" }} · {{ slot.mode }} {{ slot.location }}</div>{% endfor %}</div>
+<form method="post" class="schedule-form">{% csrf_token %}<input type="hidden" name="action" value="schedule_interview"><input type="hidden" name="application_id" value="{{ row.application.pk }}"><div class="field">{{ interview_form.scheduled_at }}</div><div class="field">{{ interview_form.mode }}</div><div class="field">{{ interview_form.location }}</div><button class="btn btn-outline" type="submit">Schedule interview</button></form></div>
+{% endif %}{% empty %}<div class="empty-state"><p>No candidates are ready for interview scheduling.</p></div>{% endfor %}
+</div></div>
+{% endblock %}

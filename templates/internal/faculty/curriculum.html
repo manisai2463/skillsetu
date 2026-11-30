@@ -1,0 +1,15 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Curriculum Collaboration — SkillSetu{% endblock %}{% block page_title %}Curriculum Collaboration{% endblock %}{% block breadcrumb %}Workspace / Faculty / Curriculum{% endblock %}
+{% block nav %}
+<a href="{% url 'faculty_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a><a href="{% url 'faculty_page' 'students' %}"><i data-lucide="users"></i>My Students</a><a href="{% url 'faculty_page' 'verifications' %}"><i data-lucide="badge-check"></i>Skill Verifications</a><a href="{% url 'faculty_page' 'internships' %}"><i data-lucide="clipboard-check"></i>Internship Logs</a><a class="active" href="{% url 'faculty_page' 'curriculum' %}"><i data-lucide="library-big"></i>Curriculum</a>{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<div class="data-layout curriculum-layout">
+<section class="panel"><div class="panel-header"><div><h3>Proposal board</h3><span style="font-size:12px;color:var(--muted)">Industry endorsements and review status</span></div></div>
+{% if proposals %}<div class="proposal-list">{% for proposal in proposals %}<article class="proposal-item"><div class="proposal-title"><h3>{{ proposal.title }}</h3><span class="status">{{ proposal.status }}</span></div><p>{{ proposal.course.code }} · {{ proposal.course.title }}</p><p>{{ proposal.rationale }}</p>{% if proposal.proposed_skills.all %}<div class="chips">{% for skill in proposal.proposed_skills.all %}<span class="chip">{{ skill.name }}</span>{% endfor %}</div>{% endif %}<div class="endorsement-line"><strong>{{ proposal.endorsements.count }}</strong> industry endorsement(s){% for endorsement in proposal.endorsements.all %}<span>{{ endorsement.company.name }}</span>{% endfor %}</div></article>{% endfor %}</div>{% else %}<div class="empty-state"><i data-lucide="library-big"></i><h3>No proposals on the board</h3><p>Propose a course update and relevant skills for your department.</p></div>{% endif %}
+</section>
+<aside class="panel"><div class="panel-header"><h3>Submit a proposal</h3></div><div class="panel-body"><form method="post">{% csrf_token %}
+{% for field in proposal_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+<button type="submit" class="btn btn-primary" style="width:100%">Submit for review</button></form></div></aside>
+</div>
+{% endblock %}

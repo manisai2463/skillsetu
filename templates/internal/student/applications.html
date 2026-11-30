@@ -1,0 +1,42 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Applications — SkillSetu{% endblock %}
+{% block page_title %}My Applications{% endblock %}
+{% block breadcrumb %}Workspace / Student / Applications{% endblock %}
+{% block nav %}
+<a href="{% url 'student_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a>
+<a href="{% url 'student_page' 'passport' %}"><i data-lucide="badge-check"></i>Skill Passport</a>
+<a href="{% url 'student_page' 'skills' %}"><i data-lucide="boxes"></i>My Skills</a>
+<a href="{% url 'student_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a>
+<a class="active" href="{% url 'student_page' 'applications' %}"><i data-lucide="clipboard-list"></i>Applications</a>
+<a href="{% url 'student_page' 'internships' %}"><i data-lucide="timer"></i>Internships</a>
+<a href="{% url 'student_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a>
+{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header"><div><h3>Application pipeline</h3><span style="font-size:12px;color:var(--muted)">Track employer decisions and scheduled interviews</span></div><a class="btn btn-outline" href="{% url 'student_page' 'opportunities' %}">Find opportunities</a></div>
+  <div class="panel-body">
+    {% if applications %}
+    <div class="table-wrap"><table class="table"><thead><tr><th>Opportunity</th><th>Company</th><th>Match</th><th>Current stage</th><th>Applied</th><th>Interview</th><th>History</th><th>Action</th></tr></thead><tbody>
+      {% for application in applications %}
+      <tr>
+        <td><strong>{{ application.opportunity.title }}</strong><br><small>{{ application.opportunity.get_opportunity_type_display }}</small></td>
+        <td>{{ application.opportunity.company.name }}</td>
+        <td>{{ application.match_score }}%</td>
+        <td><span class="status stage-{{ application.stage|lower }}">{{ application.get_stage_display }}</span></td>
+        <td>{{ application.applied_at|date:"M j, Y" }}</td>
+        <td>{% for interview in application.interviews.all %}{{ interview.scheduled_at|date:"M j, g:i A" }} · {{ interview.mode }}{% empty %}—{% endfor %}</td>
+        <td><details><summary>View history</summary><div class="application-history">
+          <div>{{ application.get_stage_display }} · {{ application.applied_at|date:"M j, Y" }}</div>
+          {% for log in application.stage_logs.all %}<div>{{ log.to_stage }} · {{ log.changed_at|date:"M j, Y g:i A" }}{% if log.note %}<br><small>{{ log.note }}</small>{% endif %}</div>{% endfor %}
+        </div></details></td>
+        <td>{% if application.stage == "Offer" %}<div class="inline-actions"><form method="post">{% csrf_token %}<input type="hidden" name="application_id" value="{{ application.pk }}"><button class="btn btn-primary btn-small" name="action" value="accept_offer" type="submit">Accept offer</button></form><form method="post">{% csrf_token %}<input type="hidden" name="application_id" value="{{ application.pk }}"><button class="btn btn-outline btn-small" name="action" value="decline_offer" type="submit">Decline</button></form></div>{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody></table></div>
+    {% else %}
+    <div class="empty-state"><i data-lucide="clipboard-list"></i><h3>No applications yet</h3><p>Apply to an opportunity and your pipeline will appear here.</p><a class="btn btn-primary" href="{% url 'student_page' 'opportunities' %}">Explore opportunities</a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

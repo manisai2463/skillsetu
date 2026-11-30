@@ -1,0 +1,42 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Industry Challenges — SkillSetu{% endblock %}
+{% block head %}<script defer src="/static/js/challenge-runner.js"></script>{% endblock %}
+{% block page_title %}Industry Challenges{% endblock %}
+{% block breadcrumb %}Workspace / Student / Challenges{% endblock %}
+{% block nav %}
+<a href="{% url 'student_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a>
+<a href="{% url 'student_page' 'passport' %}"><i data-lucide="badge-check"></i>Skill Passport</a>
+<a href="{% url 'student_page' 'skills' %}"><i data-lucide="boxes"></i>My Skills</a>
+<a href="{% url 'student_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a>
+<a href="{% url 'student_page' 'applications' %}"><i data-lucide="clipboard-list"></i>Applications</a>
+<a href="{% url 'student_page' 'internships' %}"><i data-lucide="timer"></i>Internships</a>
+<a class="active" href="{% url 'student_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a>
+{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<p style="color:var(--muted)">Solve practical industry briefs, submit your work and earn skill evidence when your work is graded.</p>
+{% if challenge_items %}
+<div class="challenge-grid">
+{% for item in challenge_items %}
+  <article class="panel challenge-card">
+    <div class="panel-body">
+      <div class="company-line"><span class="company-logo">{{ item.challenge.company.name|first }}</span><span>{{ item.challenge.company.name }}</span></div>
+      <h2>{{ item.challenge.title }}</h2><p>{{ item.challenge.description }}</p>
+      <div class="chips">{% for skill in item.challenge.skills.all %}<span class="chip">{{ skill.name }}</span>{% endfor %}</div>
+      <p class="challenge-deadline"><i data-lucide="calendar-days"></i> Submit by {{ item.challenge.deadline|date:"M j, Y" }}</p>
+      {% if item.submission %}
+        <div class="submission-status"><strong>Submission {{ item.submission.score|yesno:"graded,received" }}</strong>{% if item.submission.score != None %}<span>Score: {{ item.submission.score }}/100</span>{% else %}<span>Awaiting recruiter review</span>{% endif %}</div>
+        {% if item.submission.score is None %}
+          <details><summary>Edit submission</summary>{% include "internal/student/_challenge_form.html" with item=item %}</details>
+        {% endif %}
+      {% else %}
+        <details open><summary>Submit your solution</summary>{% include "internal/student/_challenge_form.html" with item=item %}</details>
+      {% endif %}
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<div class="panel empty-state"><i data-lucide="trophy"></i><h3>No open challenges right now</h3><p>New company challenges will appear here when available.</p></div>
+{% endif %}
+{% endblock %}

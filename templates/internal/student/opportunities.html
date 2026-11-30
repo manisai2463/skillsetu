@@ -1,0 +1,39 @@
+{% extends "dashboards/base.html" %}
+{% block title %}Opportunities — SkillSetu{% endblock %}
+{% block page_title %}Opportunities{% endblock %}
+{% block breadcrumb %}Workspace / Student / Opportunities{% endblock %}
+{% block nav %}
+<a href="{% url 'student_dashboard' %}"><i data-lucide="layout-dashboard"></i>Overview</a>
+<a href="{% url 'student_page' 'passport' %}"><i data-lucide="badge-check"></i>Skill Passport</a>
+<a href="{% url 'student_page' 'skills' %}"><i data-lucide="boxes"></i>My Skills</a>
+<a class="active" href="{% url 'student_page' 'opportunities' %}"><i data-lucide="briefcase-business"></i>Opportunities</a>
+<a href="{% url 'student_page' 'applications' %}"><i data-lucide="clipboard-list"></i>Applications</a>
+<a href="{% url 'student_page' 'internships' %}"><i data-lucide="timer"></i>Internships</a>
+<a href="{% url 'student_page' 'challenges' %}"><i data-lucide="trophy"></i>Challenges</a>
+{% include "accounts/logout_link.html" %}
+{% endblock %}
+{% block content %}
+<form method="get" class="opportunity-search"><input class="search" name="q" value="{{ search_query }}" placeholder="Search role or company"><button class="btn btn-primary">Search opportunities</button></form>
+{% if opportunity_matches %}
+<div class="student-opportunity-list">
+{% for item in opportunity_matches %}
+  <article class="student-opportunity panel">
+    <div class="student-opportunity-main">
+      <div class="company-line"><span class="company-logo">{{ item.opportunity.company.name|first }}</span><span>{{ item.opportunity.company.name }} · {{ item.opportunity.location }}</span></div>
+      <h2>{{ item.opportunity.title }}</h2>
+      <p>{{ item.opportunity.description|truncatewords:35 }}</p>
+      <div class="chips"><span class="chip">{{ item.opportunity.opportunity_type }}</span><span class="chip">Deadline {{ item.opportunity.deadline|date:"M j, Y" }}</span>{% if item.opportunity.stipend %}<span class="chip">₹{{ item.opportunity.stipend }}/month</span>{% endif %}{% if item.opportunity.ctc %}<span class="chip">CTC ₹{{ item.opportunity.ctc }} LPA</span>{% endif %}</div>
+      <details><summary>Skill match breakdown</summary><div class="match-breakdown">{% for skill in item.match.breakdown %}<span>{{ skill.skill }}: {{ skill.match }}%</span>{% endfor %}{% if item.match.missing %}<span class="match-gap">Missing: {{ item.match.missing|join:", " }}</span>{% endif %}{% if item.match.weak %}<span class="match-gap">Needs practice: {{ item.match.weak|join:", " }}</span>{% endif %}</div></details>
+    </div>
+    <div class="match-score"><strong>{{ item.match.score }}%</strong><span>skill match</span>
+      {% if item.applied %}<span class="status">Applied</span>
+      {% elif item.match.eligible %}<form method="post">{% csrf_token %}<input type="hidden" name="opportunity_id" value="{{ item.opportunity.pk }}"><button type="submit" class="btn btn-accent">Apply now</button></form>
+      {% else %}<span class="status status-ineligible">Not eligible</span><small>{{ item.match.reasons|join:" · " }}</small>{% endif %}
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<div class="panel empty-state"><i data-lucide="briefcase-business"></i><h3>No open opportunities found</h3><p>Try a different search or check back later.</p></div>
+{% endif %}
+{% endblock %}
